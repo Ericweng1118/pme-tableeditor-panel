@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "PME 資料表編輯",
+  "id": "pme-tableeditor-panel",
+  "skipDataQuery": true,
+  "info": {
+    "keywords": ["pme", "table", "edit"],
+    "description": "在儀表板上直接新增、修改資料表（由 PME 後端檢查權限並記錄）",
+    "author": { "name": "PME" },
+    "logos": { "small": "img/logo.svg", "large": "img/logo.svg" },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": { "grafanaDependency": ">=12.0.0", "plugins": [] }
+}
