@@ -55,8 +55,8 @@ export const getStyles = (theme: GrafanaTheme2) => {
       '&:hover': { color: theme.colors.text.maxContrast },
       '&:focus-visible': { outline: `2px solid ${theme.colors.primary.border}` },
     }),
-    filterOff: css({ color: theme.colors.text.disabled }),
-    filterOn: css({ color: theme.colors.primary.text }),
+    iconOff: css({ color: theme.colors.text.disabled }),
+    iconOn: css({ color: theme.colors.primary.text }),
     filter: css({ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: theme.spacing(1) }),
     key: css({ color: theme.colors.text.secondary }),
     editable: css({

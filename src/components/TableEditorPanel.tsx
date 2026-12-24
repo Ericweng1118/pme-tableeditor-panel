@@ -5,7 +5,7 @@ import { Alert, Button, Modal, useStyles2 } from '@grafana/ui';
 import { getRows, getTables, insertRow, updateRow } from '../api';
 import { display, inputType, isJson, isNumeric, nextKey, parse, rowId } from '../cells';
 import { Column, Draft, PanelOptions, Row, TableInfo, TablesResponse } from '../types';
-import { Filters, isActive, nextSort, Sort, viewRows } from '../view';
+import { Filters, isActive, Sort, viewRows } from '../view';
 import { EditCell } from './EditCell';
 import { HeaderCell } from './HeaderCell';
 import { HistoryModal } from './HistoryModal';
@@ -273,7 +273,7 @@ function Editor({ table, canWrite, canHistory, timeZone, columns, limit, start, 
                   sort={sort}
                   filter={filters[c.name]}
                   styles={styles}
-                  onSort={() => setSort((prev) => nextSort(prev, c.name))}
+                  onSort={setSort}
                   onFilter={(f) => setFilters((prev) => ({ ...prev, [c.name]: f }))}
                 />
               ))}
