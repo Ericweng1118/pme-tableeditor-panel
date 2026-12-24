@@ -5,7 +5,9 @@ import { Alert, Button, Modal, useStyles2 } from '@grafana/ui';
 import { getRows, getTables, insertRow, updateRow } from '../api';
 import { display, inputType, isJson, isNumeric, nextKey, parse, rowId } from '../cells';
 import { Column, Draft, PanelOptions, Row, TableInfo, TablesResponse } from '../types';
+import { Filters, isActive, nextSort, Sort, viewRows } from '../view';
 import { EditCell } from './EditCell';
+import { HeaderCell } from './HeaderCell';
 import { HistoryModal } from './HistoryModal';
 import { getStyles } from './styles';
 
@@ -74,6 +76,8 @@ function Editor({ table, canWrite, canHistory, timeZone, columns, limit, start, 
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [sort, setSort] = useState<Sort | null>(null);
+  const [filters, setFilters] = useState<Filters>({});
 
   const changeCount = Object.values(drafts).reduce((n, d) => n + Object.keys(d.changes).length, 0);
   const dirty = changeCount > 0 || added !== null;
@@ -117,6 +121,12 @@ function Editor({ table, canWrite, canHistory, timeZone, columns, limit, start, 
     const picked = new Set((columns ?? []).filter((n) => table.columns.some((c) => c.name === n)));
     return table.columns.filter((c) => !picked.size || picked.has(c.name) || table.key.includes(c.name));
   }, [columns, table]);
+
+  const visible = useMemo(
+    () => rows && viewRows(table, shown, rows, sort, filters, (r) => rowId(table, r) in drafts),
+    [table, shown, rows, sort, filters, drafts]
+  );
+  const filtering = shown.some((c) => isActive(filters[c.name]));
 
   const edit = (row: Row, c: Column, text: string) => {
     const id = rowId(table, row);
@@ -199,9 +209,14 @@ function Editor({ table, canWrite, canHistory, timeZone, columns, limit, start, 
       <div className={styles.bar}>
         <span className={styles.muted}>
           {table.name}
-          {rows && `・${rows.length} 筆`}
+          {rows && (filtering ? `・顯示 ${visible?.length} / ${rows.length} 筆` : `・${rows.length} 筆`)}
           {!canWrite && '・只能檢視'}
         </span>
+        {filtering && (
+          <Button size="sm" variant="secondary" fill="text" icon="times" onClick={() => setFilters({})}>
+            清除篩選
+          </Button>
+        )}
         <span className={styles.spacer} />
         <span role="status" className={styles.muted}>
           {dirty ? `未儲存：修改 ${changeCount} 格${added ? '、新增 1 筆' : ''}` : saved}
@@ -252,9 +267,15 @@ function Editor({ table, canWrite, canHistory, timeZone, columns, limit, start, 
           <thead>
             <tr>
               {shown.map((c) => (
-                <th key={c.name} title={`${c.comment ?? c.name}（${c.type}）`} className={cx(isNumeric(c) && styles.num)}>
-                  {c.name}
-                </th>
+                <HeaderCell
+                  key={c.name}
+                  column={c}
+                  sort={sort}
+                  filter={filters[c.name]}
+                  styles={styles}
+                  onSort={() => setSort((prev) => nextSort(prev, c.name))}
+                  onFilter={(f) => setFilters((prev) => ({ ...prev, [c.name]: f }))}
+                />
               ))}
             </tr>
           </thead>
@@ -283,7 +304,7 @@ function Editor({ table, canWrite, canHistory, timeZone, columns, limit, start, 
                 )}
               </tr>
             )}
-            {rows?.map((row) => {
+            {visible?.map((row) => {
               const id = rowId(table, row);
               const changes = drafts[id]?.changes ?? {};
               return (
@@ -318,6 +339,7 @@ function Editor({ table, canWrite, canHistory, timeZone, columns, limit, start, 
           </tbody>
         </table>
         {rows?.length === 0 && <div className={styles.muted}>這個範圍沒有資料</div>}
+        {!!rows?.length && !visible?.length && <div className={styles.muted}>沒有符合篩選的資料</div>}
       </div>
 
       {showHistory && <HistoryModal table={table} timeZone={timeZone} onClose={() => setShowHistory(false)} />}
